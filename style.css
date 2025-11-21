@@ -1,0 +1,508 @@
+/* --- CSS STYLES --- */
+body {
+    margin: 0;
+    overflow: hidden;
+    /* Prevent scrollbars */
+    background: linear-gradient(to bottom, #87CEEB 0%, #E0F7FA 100%);
+    /* Gradient Sky */
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    /* Nicer font */
+    user-select: none;
+}
+
+#game-container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* --- PARALLAX CLOUDS --- */
+#clouds-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    /* Behind everything else */
+    pointer-events: none;
+}
+
+.cloud {
+    position: absolute;
+    background-image: url("data:image/svg+xml,%3Csvg width='100' height='60' viewBox='0 0 100 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20,40 Q10,40 10,30 Q10,10 30,10 Q40,0 60,10 Q80,0 90,20 Q100,20 100,30 Q100,50 80,50 L20,50 Z' fill='white' opacity='0.8'/%3E%3C/svg%3E");
+    background-size: contain;
+    background-repeat: no-repeat;
+    opacity: 0.8;
+}
+
+/* --- UI LAYER --- */
+#ui-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 50;
+    /* Above game, below overlays */
+    pointer-events: none;
+    /* Let clicks pass through to game */
+}
+
+#lives-container {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    display: flex;
+    gap: 10px;
+}
+
+.life-icon {
+    width: 40px;
+    height: 40px;
+    background-image: url('images/player_life.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+}
+
+#coins-container {
+    position: absolute;
+    top: 70px;
+    left: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 30px;
+    font-weight: bold;
+    color: #FFD700;
+    text-shadow: 2px 2px 0 #000;
+}
+
+#coins-container img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+}
+
+#audio-controls {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    gap: 10px;
+    pointer-events: auto;
+}
+
+#audio-controls button {
+    background: rgba(0, 0, 0, 0.5);
+    border: 2px solid white;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    font-size: 24px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    padding: 0;
+    margin: 0;
+    color: white;
+    transition: transform 0.1s, background 0.1s;
+}
+
+#audio-controls button:hover {
+    background: rgba(0, 0, 0, 0.7);
+    transform: scale(1.1);
+}
+
+#score {
+    position: absolute;
+    top: 80px;
+    /* Moved down to avoid audio btn */
+    right: 30px;
+    font-size: 48px;
+    font-weight: 900;
+    color: white;
+    text-shadow: 3px 3px 0px #000, 0 0 10px rgba(0, 0, 0, 0.5);
+    z-index: 20;
+    font-family: 'Courier New', Courier, monospace;
+}
+
+#ground {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 60px;
+    /* Slightly taller */
+    background: linear-gradient(to bottom, #4caf50 0%, #2E7D32 100%);
+    /* Gradient Ground */
+    border-top: 6px solid #388E3C;
+    z-index: 2;
+    box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.1);
+}
+
+#player {
+    position: absolute;
+    bottom: 60px;
+    /* Matches new ground height */
+    left: 100px;
+    width: 80px;
+    height: 80px;
+    background-image: url('images/player.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    z-index: 10;
+    transition: transform 0.1s;
+    /* For squash/stretch effects if added */
+}
+
+/* Flashing animation for invincibility */
+#player.flashing {
+    animation: flash 0.1s infinite;
+    /* Fast flash */
+}
+
+@keyframes flash {
+    0% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.3;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
+
+.obstacle {
+    position: absolute;
+    bottom: 60px;
+    width: 80px;
+    height: 80px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    z-index: 5;
+}
+
+.bad1 {
+    background-image: url('images/bad1.png');
+}
+
+/* Bad1 Animations */
+.bad1.shaking {
+    animation: shake 0.5s ease-in-out infinite;
+}
+
+@keyframes shake {
+    0% {
+        transform: translateX(0);
+    }
+
+    25% {
+        transform: translateX(-5px) rotate(-5deg);
+    }
+
+    75% {
+        transform: translateX(5px) rotate(5deg);
+    }
+
+    100% {
+        transform: translateX(0);
+    }
+}
+
+.bad2 {
+    background-image: url('images/bad2.png');
+}
+
+.bomb {
+    background-image: url('images/bomb.png');
+    width: 35px;
+    height: 35px;
+    z-index: 6;
+}
+
+.powerup {
+    z-index: 7;
+}
+
+.coin {
+    z-index: 8;
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    background-image: url('images/coin.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+}
+
+/* Overlays */
+.overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.life-icon {
+    width: 40px;
+    height: 40px;
+    background-image: url('images/player_life.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+}
+
+#coins-container {
+    position: absolute;
+    top: 70px;
+    left: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 30px;
+    font-weight: bold;
+    color: #FFD700;
+    text-shadow: 2px 2px 0 #000;
+}
+
+#coins-container img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+}
+
+#audio-controls {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    gap: 10px;
+    pointer-events: auto;
+}
+
+#audio-controls button {
+    background: rgba(0, 0, 0, 0.5);
+    border: 2px solid white;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    font-size: 24px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    padding: 0;
+    margin: 0;
+    color: white;
+    transition: transform 0.1s, background 0.1s;
+}
+
+#audio-controls button:hover {
+    background: rgba(0, 0, 0, 0.7);
+    transform: scale(1.1);
+}
+
+#score {
+    position: absolute;
+    top: 80px;
+    /* Moved down to avoid audio btn */
+    right: 30px;
+    font-size: 48px;
+    font-weight: 900;
+    color: white;
+    text-shadow: 3px 3px 0px #000, 0 0 10px rgba(0, 0, 0, 0.5);
+    z-index: 20;
+    font-family: 'Courier New', Courier, monospace;
+}
+
+#ground {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 60px;
+    /* Slightly taller */
+    background: linear-gradient(to bottom, #4caf50 0%, #2E7D32 100%);
+    /* Gradient Ground */
+    border-top: 6px solid #388E3C;
+    z-index: 2;
+    box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.1);
+}
+
+#player {
+    position: absolute;
+    bottom: 60px;
+    /* Matches new ground height */
+    left: 100px;
+    width: 80px;
+    height: 80px;
+    background-image: url('images/player.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    z-index: 10;
+    transition: transform 0.1s;
+    transform-origin: bottom center;
+    /* For squash/stretch effects if added */
+}
+
+/* Flashing animation for invincibility */
+#player.flashing {
+    animation: flash 0.1s infinite;
+    /* Fast flash */
+}
+
+@keyframes flash {
+    0% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.3;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
+
+.obstacle {
+    position: absolute;
+    bottom: 60px;
+    width: 80px;
+    height: 80px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    z-index: 5;
+}
+
+.bad1 {
+    background-image: url('images/bad1.png');
+}
+
+/* Bad1 Animations */
+.bad1.shaking {
+    animation: shake 0.5s ease-in-out infinite;
+}
+
+@keyframes shake {
+    0% {
+        transform: translateX(0);
+    }
+
+    25% {
+        transform: translateX(-5px) rotate(-5deg);
+    }
+
+    75% {
+        transform: translateX(5px) rotate(5deg);
+    }
+
+    100% {
+        transform: translateX(0);
+    }
+}
+
+.bad2 {
+    background-image: url('images/bad2.png');
+}
+
+.bomb {
+    background-image: url('images/bomb.png');
+    width: 35px;
+    height: 35px;
+    z-index: 6;
+}
+
+.powerup {
+    z-index: 7;
+}
+
+.coin {
+    z-index: 8;
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    background-image: url('images/coin.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+}
+
+/* Overlays */
+.overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: rgba(0, 0, 0, 0.85);
+    color: white;
+    font-size: 50px;
+
+    flex-direction: column;
+    z-index: 100;
+    backdrop-filter: blur(5px);
+}
+
+#start-screen {
+    display: flex;
+    cursor: pointer;
+    text-align: center;
+}
+
+#game-over-screen,
+#pause-screen {
+    display: none;
+}
+
+button.game-btn {
+    margin-top: 30px;
+    padding: 15px 40px;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    background: linear-gradient(to bottom, #ff9800, #f57c00);
+    border: none;
+    color: white;
+    border-radius: 50px;
+    box-shadow: 0 5px 15px rgba(255, 152, 0, 0.4);
+    transition: transform 0.1s, box-shadow 0.1s;
+}
+
+button.game-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 8px 20px rgba(255, 152, 0, 0.6);
+}
+
+button.game-btn:active {
+    transform: scale(0.95);
+}
+
+.instructions {
+    font-size: 22px;
+    margin-top: 20px;
+    color: #eee;
+    font-weight: 300;
+    max-width: 600px;
+    line-height: 1.5;
+}
+
+.title-text {
+    font-size: 80px;
+    font-weight: 900;
+    color: #FFD700;
+    text-shadow: 4px 4px 0 #E65100;
+    margin-bottom: 20px;
+}
